@@ -195,7 +195,7 @@ Authentication: Key-based
 
 Monitoring: Application Insights enabled
 ​
-```
+``` ```
 Test request format:
 
 ```
@@ -212,7 +212,8 @@ json
     }
   ]
 }
-```
+
+
 Expected Results
 Performance Benchmarks
 ```
