@@ -1,172 +1,203 @@
-# Server CPU Utilization Forecasting  
-**Azure Machine Learning · Time Series · Power BI**
+#This is a comprehensive Server CPU% Forecasting Challenge documentation. It covers building time series forecasting models to predict server CPU utilization using Azure ML Studio and Power BI visualization.
+​
 
-End-to-end time-series forecasting project for predicting **server CPU utilization (0–100%)** using **30-minute telemetry data**.  
-Built with **Azure Machine Learning Studio (AutoML)** and evaluated through **Power BI dashboards**.
+Overview
+The challenge focuses on forecasting server CPU utilization (0-100%) from 30-minute telemetry for a 2-week horizon (672 half-hours) with a quality gate of RMSE < 5% of mean CPU% per server.
+​
 
-This repository demonstrates a full ML lifecycle: data preparation, feature engineering, forecasting, validation, visualization, and deployment.
+Tools Used
+Azure Machine Learning Studio
+Purpose: Cloud-based machine learning platform for model training and deployment
+​
 
----
+Key capabilities:
 
-## 📌 Problem Definition
+AutoML for automated model selection and hyperparameter tuning
+​
 
-Forecast server CPU usage for the next **14 days** using historical telemetry while enforcing a strict quality gate.
+Scalable compute clusters for training
+​
 
-### Constraints
-- Data frequency: **30 minutes**
-- Forecast horizon: **672 steps (2 weeks)**
-- Multi-series forecasting (one time series per server)
-- **Quality Gate**:
-  - Per-server **RMSE < 5%** of that server’s mean CPU utilization
+Built-in model registry and versioning
+​
 
----
+GUI-based Designer for visual data preparation
+​
 
-## 🧰 Tech Stack
+How it's used:
 
-### Azure Machine Learning Studio
-- AutoML time-series forecasting
-- Scalable compute clusters
-- Model registry and versioning
-- Managed online endpoints
-- Application Insights monitoring
+Setting up workspace and compute resources
+​
 
-### Power BI Desktop
-- Forecast evaluation dashboards
-- DAX metrics (RMSE, R², MAE)
-- Per-server quality gate validation
+Registering datasets as data assets
+​
 
-### Python
-- `pandas` – data manipulation  
-- `matplotlib` – visualization  
-- `azureml-sdk` – Azure ML integration  
+Running AutoML experiments with different validation strategies
+​
 
----
+Deploying models as REST API endpoints
+​
 
-## 📁 Repository Structure
+Power BI Desktop
+Purpose: Business intelligence tool for interactive dashboard creation
+​
 
-```text
-.
-├── data/
-│   └── cpu_telemetry.csv
-├── notebooks/
-│   └── feature_engineering.ipynb
-├── src/
-│   └── train_forecast.py
-├── powerbi/
-│   └── cpu_forecast_dashboard.pbix
-└── README.md
-⚙️ Workflow
-1. Environment Setup
+How it's used:
+
+Loading forecast predictions from Azure ML
+​
+
+Creating calculated columns (Error, Absolute Error, time features)
+​
+
+Building DAX measures (RMSE, R², MAE, quality gate status)
+​
+
+Visualizing actual vs forecast, error distributions, and per-server performance
+​
+
+Python & Notebooks
+Purpose: Code-based alternative for data preparation and feature engineering
+​
+
+Key libraries:
+
+pandas for data manipulation
+​
+
+matplotlib for visualizations
+​
+
+Azure ML SDK for workspace integration
+​
+
+Workflow Structure
+Module 1: Setup
 Create Azure ML workspace
+​
 
-Provision compute cluster:
+Provision compute cluster (Standard_DS11_V2 with auto-scaling)
+​
 
-Standard_DS11_v2 with auto-scaling
+Register CPU telemetry dataset with proper schema (timestamp as DateTime, cpu_percent as Decimal)
+​
 
-Register dataset with schema:
+Module 2: Data Preparation
+Designer approach:
 
-timestamp → DateTime
+Use Execute Python Script module for feature engineering
+​
 
-cpu_percent → Decimal
+Create calendar features: hour_of_day, day_of_week, is_weekend, half_hour_slot
+​
 
-server_id → Categorical
-
-2. Feature Engineering
-Calendar features significantly improve forecast accuracy.
+Notebook approach code snippet:
 
 python
-Copy code
+```
+# Feature engineering
 df['hour_of_day'] = df['timestamp'].dt.hour
 df['day_of_week'] = df['timestamp'].dt.dayofweek
 df['is_weekend'] = df['day_of_week'] >= 5
 df['half_hour_slot'] = df['hour_of_day'] * 2 + (df['timestamp'].dt.minute // 30)
-3. AutoML Forecasting Configuration
-Parameter	Value
-Task	Time-series forecasting
-Target column	cpu_percent
-Time column	timestamp
-Time series ID	server_id
-Frequency	30T
-Forecast horizon	672
+Module 3: AutoML Configuration
+```
+Key settings:
 
-Validation strategies
+Task: Time series forecasting
+​
 
-Train/Test split (85/15)
+Target column: cpu_percent
+​
 
-3-fold cross-validation
+Time column: timestamp
+​
 
-4. Model Evaluation
-Metrics
+Time series ID: server_id (for multi-series)
+​
 
-R² (target > 0.70)
+Frequency: 30T (30 minutes)
+​
 
-RMSE per server (< 5% of mean CPU)
+Horizon: 672 steps (2 weeks)
+​
 
-Overfitting check:
+Validation strategies tested:
 
-Train vs Test R² gap < 0.10
+Simple split (85/15 train/test)
+​
 
-Typical feature importance
+3-fold cross-validation for robust evaluation
+​
 
-Lag features: ~35%
+Module 4: Model Analysis
+Evaluation metrics:
 
-Hour of day: ~28%
+R² score (target: > 0.7)
+​
 
-Day of week: ~18%
+RMSE per server (must be < 5% of mean CPU)
+​
 
-📊 Power BI Dashboard
-Core DAX Measures
+Overfitting check: Train vs Test R² gap should be < 0.1
+​
+
+Feature importance analysis:
+
+Typical top features: lag_1 (35%), hour_of_day (28%), day_of_week (18%)
+​
+
+Module 5: Power BI Visualization
+DAX measures created:
+```
 text
-Copy code
-RMSE =
-SQRT(AVERAGE(predictions[Squared_Error]))
-text
-Copy code
-R_Squared =
+RMSE = SQRT(AVERAGE(predictions[Squared_Error]))
+
+R_Squared = 
 VAR MeanActual = AVERAGE(predictions[actual_cpu_percent])
-VAR TSS =
-    SUMX(
-        predictions,
-        POWER(predictions[actual_cpu_percent] - MeanActual, 2)
-    )
-VAR RSS =
-    SUMX(
-        predictions,
-        POWER(predictions[Error], 2)
-    )
-RETURN
-    1 - DIVIDE(RSS, TSS, 0)
-text
-Copy code
-Quality_Gate_Status =
-IF([RMSE] < [Target_RMSE], "PASS ✓", "FAIL ✗")
-Dashboard Components
-KPI cards: R², RMSE, MAE, pass rate
+VAR TSS = SUMX(predictions, POWER(predictions[actual_cpu_percent] - MeanActual, 2))
+VAR RSS = SUMX(predictions, POWER(predictions[Error], 2))
+RETURN 1 - DIVIDE(RSS, TSS, 0)
 
-Actual vs forecast time-series chart
+Quality_Gate_Status = IF([RMSE] < [Target_RMSE], "PASS ✓", "FAIL ✗")
+Dashboard components:
+```
+KPI cards for R², RMSE, MAE, pass rate
+​
 
-RMSE by server with quality threshold
+Time series chart with actual vs forecast
+​
+
+RMSE by server with quality gate reference line
+​
 
 Error distribution histogram
+​
 
-Error heatmap (hour × day of week)
+Error heatmap by hour and day of week
+​
 
-🚀 Model Deployment
-Deployment type: Managed Online Endpoint
+Module 6: Model Deployment
+Deployment method: Managed Online Endpoint
+​
 
-VM: Standard_DS2_v2 (2 cores, 7 GB RAM)
+Configuration:
 
-Cost: ~€0.12/hour
+VM: Standard_DS2_v2 (2 cores, 7GB RAM, ~€0.12/hour)
+​
 
-Auto-scaling: Min 1 / Max 3 instances
+Auto-scaling: Min 1, Max 3 instances
+​
 
 Authentication: Key-based
+​
 
 Monitoring: Application Insights enabled
+​
 
-Sample Inference Request
+Test request format:
+```
 json
-Copy code
 {
   "data": [
     {
@@ -179,24 +210,45 @@ Copy code
     }
   ]
 }
-📈 Expected Performance
-Accuracy Benchmarks
-Stable batch workloads: R² = 0.85–0.95
+```
+Expected Results
+Performance Benchmarks
+```
+Stable batch servers: R² = 0.85-0.95
+​
 
-Periodic web workloads: R² = 0.70–0.85
+Web servers (regular pattern): R² = 0.70-0.85
+​
 
-Mixed workloads: R² = 0.60–0.75
+Mixed workload: R² = 0.60-0.75
+​
 
 Quality Gate
-RMSE < 5% of mean CPU per server
+Per-server RMSE must be < 5% of that server's mean CPU
+​
 
-Target pass rate: ≥ 80%
+Target pass rate: ≥ 80% of servers
+​
 
-🔬 Key Insights
-Cross-validation produces more realistic metrics than simple splits
+Typical Algorithm Performance
+AutoARIMA: 0.5-2s response time
+​
 
-Shorter horizons outperform longer ones
+Prophet: 2-5s response time
+​
 
-Calendar features typically improve R² by 0.02–0.10
+Ensemble: 5-10s response time
+​
+```
+Key Experimentation Insights
+Validation impact: Cross-validation typically gives more conservative but realistic R² scores compared to simple split
+​
 
-Ensembles improve accuracy at the cost of latency
+Horizon impact: Shorter horizons (1 week) achieve higher accuracy than longer ones (2 weeks)
+​
+
+Feature impact: Calendar features (hour_of_day, day_of_week) typically improve R² by 0.02-0.10
+​
+
+This comprehensive challenge provides hands-on experience with end-to-end ML workflow from data preparation through deployment and monitoring.
+​
