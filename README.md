@@ -162,6 +162,7 @@ RETURN 1 - DIVIDE(RSS, TSS, 0)
 Quality_Gate_Status = IF([RMSE] < [Target_RMSE], "PASS ✓", "FAIL ✗")
 Dashboard components:
 ```
+```
 KPI cards for R², RMSE, MAE, pass rate
 ​
 
@@ -194,8 +195,9 @@ Authentication: Key-based
 
 Monitoring: Application Insights enabled
 ​
-
+```
 Test request format:
+
 ```
 json
 {
