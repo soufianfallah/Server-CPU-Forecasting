@@ -103,7 +103,7 @@ df['half_hour_slot'] = df['hour_of_day'] * 2 + (df['timestamp'].dt.minute // 30)
 Module 3: AutoML Configuration
 ```
 Key settings:
-
+```
 Task: Time series forecasting
 ​
 
@@ -121,9 +121,9 @@ Frequency: 30T (30 minutes)
 
 Horizon: 672 steps (2 weeks)
 ​
-
+```
 Validation strategies tested:
-
+```
 Simple split (85/15 train/test)
 ​
 
@@ -141,9 +141,9 @@ RMSE per server (must be < 5% of mean CPU)
 
 Overfitting check: Train vs Test R² gap should be < 0.1
 ​
-
+```
 Feature importance analysis:
-
+```
 Typical top features: lag_1 (35%), hour_of_day (28%), day_of_week (18%)
 ​
 
