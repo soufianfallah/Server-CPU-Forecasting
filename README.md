@@ -1,4 +1,4 @@
-# 🖥️ Server CPU% Forecasting Challenge
+# 🖥️ Server CPU% Forecasting Challenge Azure Machine Learning Studio
 
 > End-to-end time series forecasting solution for predicting server CPU utilization using Azure ML Studio and Power BI
 
