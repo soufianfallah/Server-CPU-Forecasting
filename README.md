@@ -17,7 +17,7 @@ This project demonstrates a comprehensive machine learning workflow for forecast
 - **RMSE < 5%** of mean CPU per server
 - **Target pass rate:** ≥ 80% of servers
 - **Forecast horizon:** 672 steps (2 weeks)
-
+> In practice, the pass rate and error metrics may vary depending on server workload patterns and data quality.
 ---
 
 ## 🛠️ Technology Stack
@@ -241,6 +241,9 @@ endpoint:
 ## 📈 Expected Results
 
 ### Performance Benchmarks
+
+> Actual forecasting performance varies across servers depending on workload variability, seasonality strength, and data stability.
+Performance Benchmarks
 
 | Server Type | Expected R² |
 |-------------|-------------|
