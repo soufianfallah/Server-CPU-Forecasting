@@ -54,17 +54,22 @@ azureml-sdk     # Workspace integration
 ## 📂 Project Structure
 
 ```
-├── 📁 data/
-│   └── cpu_telemetry.csv
-├── 📁 notebooks/
-│   ├── data_preparation.ipynb
-│   └── feature_engineering.ipynb
-├── 📁 models/
-│   └── registered_models/
-├── 📁 dashboards/
-│   └── forecast_dashboard.pbix
-└── 📁 deployment/
-    └── endpoint_config.yml
+CPU_Forecasting_Project/
+├── Data/
+│   ├── cpu_usage.csv
+│   ├── Ready for prediction/
+│   │   └── cpu_prepared.csv
+│   └── for visualisation/
+│       └── cpu_forecast_vs_actual.csv
+├── models/
+│   └── (trained models and artifacts)
+├── powerbi/
+│   └── tatacpuforcast.pbix
+├── presentation/
+│   ├── Create_an_Endpoints.jpg
+│   └── Models.jpg
+├── README.md
+└── LICENSE
 ```
 
 ---
@@ -131,6 +136,11 @@ df['half_hour_slot'] = df['hour_of_day'] * 2 + (df['timestamp'].dt.minute // 30)
 ---
 
 ### Module 4️⃣: Model Analysis
+> 📊 **Evaluation Note**  
+> Metrics, feature importance, and performance benchmarks are summarized
+> from **Azure AutoML experiment outputs**.  
+> Full experiment logs and detailed run histories are available within
+> Azure Machine Learning Studio.
 
 #### 📊 Evaluation Metrics
 
@@ -189,7 +199,12 @@ IF([RMSE] < [Target_RMSE], "PASS ✓", "FAIL ✗")
 ### Module 6️⃣: Model Deployment
 
 **Managed Online Endpoint**
-
+> ⚠️ **Note on Deployment**  
+> Model training, AutoML experimentation, and endpoint creation were performed directly
+> using **Azure Machine Learning Studio (UI)**.  
+> The deployment configuration shown below is provided for **conceptual and documentation purposes**.
+> Azure credentials, workspace access, and live endpoints are intentionally not included
+> for security reasons.
 ```yaml
 endpoint:
   name: cpu-forecast-endpoint
@@ -277,7 +292,17 @@ This project provides hands-on experience with:
 - ✅ Quality gate definition and tracking
 
 ---
+## 🔍 How to Review This Project
 
+- All datasets used for training and forecasting are available in the `Data/` folder
+- The Power BI dashboard is provided as a `.pbix` file in the `powerbi/` directory
+- Forecast visualizations, pipeline screenshots, and model illustrations are included
+  in the `presentation/` folder
+- Azure ML experiments, AutoML runs, and model registry were executed within
+  Azure Machine Learning Studio
+- For security reasons, Azure credentials, workspace access, and live endpoints
+  are not included in this repository
+  
 ## 📝 License
 
 This project is licensed under the MIT License - see the LICENSE file for details.
